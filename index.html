@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Tracker Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(180deg,#0b1d13,#122b1f);color:#fff}
+header{text-align:center;padding:20px}
+header h1{font-size:1.8rem;color:#00ffae}
+.progress-bar{width:90%;height:12px;background:#1f3a2c;border-radius:10px;margin:10px auto;overflow:hidden}
+.progress{height:100%;width:0%;background:#00ffae;transition:0.3s}
+.container{padding:15px}
+.card{background:#16271e;border-radius:15px;padding:15px;margin-bottom:15px;box-shadow:0 5px 15px rgba(0,0,0,0.4)}
+.card h2{font-size: 1rem; color: #00ffae;}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.habit{background:#1f3a2c;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+input[type="checkbox"]{transform:scale(1.4)}
+.total{text-align:center;font-size:1.4rem;color:#00ffae}
+.stats{text-align:center;margin-top:10px}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#00ffae;color:#000;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 PRIME TINAJAS.</h1>
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<div id="countdown" style="text-align:center; font-size:1.5rem; margin-top:10px;">
+⏳ Faltan...
+</div>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Hoy</h3>
+<div class="grid" id="habitos"></div>
+</div>
+
+<div class="card">
+<h3>📊 Progreso</h3>
+<div class="total" id="total">0%</div>
+<div class="stats">
+🔥 Racha: <span id="racha">0</span> días<br>
+🏆 Mejor racha: <span id="mejorRacha">0</span> días
+</div>
+<button onclick="interpretar()">Evaluar</button>
+<button onclick="reiniciar()">Reiniciar día</button>
+</div>
+
+</div>
+
+<script>
+const habitos=[
+"⏰ Levantarse","⚡ Activación","🍳 Proteína","💧 Agua","🥗 Comida",
+"🚫 Sin azúcar","🚶 Movimiento","🏋️ Entreno","🌙 Cena ligera","😴 Dormir bien"
+];
+
+const cont=document.getElementById("habitos");
+
+habitos.forEach((h)=>{
+  let div=document.createElement("div");
+  div.className="habit";
+  div.innerHTML=`${h} <input type='checkbox' onchange='calcular()'>`;
+  cont.appendChild(div);
+});
+
+function calcular(){
+  let checks=document.querySelectorAll("input[type='checkbox']");
+  let total=0;
+  checks.forEach(c=>{if(c.checked) total++;});
+
+  let porcentaje=Math.round((total/checks.length)*100);
+
+  document.getElementById("total").innerText=porcentaje+"%";
+  document.getElementById("progress").style.width=porcentaje+"%";
+
+  localStorage.setItem("progress",porcentaje);
+}
+
+function interpretar(){
+  let porcentaje=parseInt(document.getElementById("total").innerText);
+
+  if(porcentaje>=80){
+    actualizarRacha();
+    alert("🔥 Día completado - racha continúa");
+  }else{
+    resetRacha();
+    alert("⚠️ Día no cumplido - racha reiniciada");
+  }
+}
+
+function actualizarRacha(){
+  let racha=Number(localStorage.getItem("racha")||0)+1;
+  let mejor=Number(localStorage.getItem("mejorRacha")||0);
+
+  if(racha>mejor) mejor=racha;
+
+  localStorage.setItem("racha",racha);
+  localStorage.setItem("mejorRacha",mejor);
+
+  mostrarRachas();
+}
+
+function resetRacha(){
+  localStorage.setItem("racha",0);
+  mostrarRachas();
+}
+
+function mostrarRachas(){
+  document.getElementById("racha").innerText=localStorage.getItem("racha")||0;
+  document.getElementById("mejorRacha").innerText=localStorage.getItem("mejorRacha")||0;
+}
+
+function reiniciar(){
+  document.querySelectorAll("input").forEach(c=>c.checked=false);
+  calcular();
+}
+
+window.onload=()=>{
+  let saved=localStorage.getItem("progress");
+  if(saved){
+    document.getElementById("total").innerText=saved+"%";
+    document.getElementById("progress").style.width=saved+"%";
+  }
+  mostrarRachas();
+}
+</script>
+
+<div class="card">
+    <h2>Proverbios 14:23 (NVI): "Todo esfuerzo tiene su recompensa,
+     pero quedarse en las palabras solamente lleva a la pobreza"</h2><br>
+
+     <h3>Tu puedes no te rindas</h3>
+    </div>
+
+<script>
+    function iniciarCuentaRegresiva() {
+  // 📅 Cambia esta fecha a la que tú quieras
+  const fechaObjetivo = new Date("2026-07-20T00:00:00");
+
+  function actualizar() {
+    const ahora = new Date();
+    const diferencia = fechaObjetivo - ahora;
+
+    if (diferencia <= 0) {
+      document.getElementById("countdown").innerText = "🔥 ¡Llegó el día!";
+      return;
+    }
+
+    const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+    const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+    const minutos = Math.floor((diferencia / (1000 * 60)) % 60);
+    const segundos = Math.floor((diferencia / 1000) % 60);
+
+    document.getElementById("countdown").innerText =
+      `⏳ ${dias}d ${horas}h ${minutos}m ${segundos}s`;
+  }
+
+  setInterval(actualizar, 1000);
+}
+
+iniciarCuentaRegresiva();
+</script>
+</body>
+</html>
